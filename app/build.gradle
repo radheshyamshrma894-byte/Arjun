@@ -1,0 +1,35 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.arjun.trader"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.arjun.trader"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+}
+
+def gameHtml = rootProject.file("Millionaire Arjun Trader.html")
+
+tasks.register("bundleGameHtml", Copy) {
+    from(gameHtml)
+    into(layout.projectDirectory.dir("src/main/assets"))
+    rename { "index.html" }
+    doFirst {
+        if (!gameHtml.isFile() || gameHtml.length() == 0) {
+            throw new GradleException(
+                "Missing game source: add 'Millionaire Arjun Trader.html' to the repository root."
+            )
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("bundleGameHtml")
+}
